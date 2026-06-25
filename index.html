@@ -1,0 +1,1343 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MangaYatra — Anime & Manga for Every Indian</title>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;900&family=Inter:wght@300;400;500;600&family=Noto+Serif+JP:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --crimson: #C1121F;
+    --crimson-deep: #8B0000;
+    --flame: #FF6B00;
+    --flame-light: #FF9A3C;
+    --teal: #00D4D8;
+    --gold: #E8B84B;
+    --mist: #E8E0D5;
+    --dark: #0D0D0D;
+    --dark-2: #121212;
+    --dark-3: #1A1A1A;
+    --dark-4: #222;
+    --text-sub: #9A9A9A;
+  }
+
+  *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--dark);
+    color: var(--mist);
+    font-family: 'Inter', sans-serif;
+    overflow-x: hidden;
+    cursor: none;
+  }
+
+  /* CUSTOM CURSOR */
+  .cursor {
+    width: 14px; height: 14px;
+    border-radius: 50%;
+    background: var(--flame);
+    position: fixed; top: 0; left: 0;
+    pointer-events: none;
+    z-index: 9999;
+    transform: translate(-50%, -50%);
+    transition: transform 0.1s ease;
+    mix-blend-mode: difference;
+  }
+  .cursor-ring {
+    width: 38px; height: 38px;
+    border-radius: 50%;
+    border: 1.5px solid var(--crimson);
+    position: fixed; top: 0; left: 0;
+    pointer-events: none;
+    z-index: 9998;
+    transform: translate(-50%, -50%);
+    transition: transform 0.18s ease, width 0.2s, height 0.2s;
+    opacity: 0.7;
+  }
+  .cursor-ring.hovered { width: 56px; height: 56px; border-color: var(--flame); opacity: 1; }
+
+  /* SCROLLBAR */
+  ::-webkit-scrollbar { width: 4px; }
+  ::-webkit-scrollbar-track { background: var(--dark); }
+  ::-webkit-scrollbar-thumb { background: var(--crimson); border-radius: 2px; }
+
+  /* NAV */
+  nav {
+    position: fixed; top: 0; left: 0; right: 0;
+    z-index: 100;
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 20px 60px;
+    background: transparent;
+    transition: background 0.4s ease, padding 0.4s ease;
+  }
+  nav.scrolled {
+    background: rgba(13,13,13,0.92);
+    backdrop-filter: blur(12px);
+    padding: 14px 60px;
+    border-bottom: 1px solid rgba(193,18,31,0.2);
+  }
+  .nav-logo {
+    display: flex; align-items: center; gap: 12px;
+    text-decoration: none;
+  }
+  .logo-kanji {
+    font-family: 'Noto Serif JP', serif;
+    font-size: 22px; font-weight: 700;
+    color: var(--crimson);
+    line-height: 1;
+  }
+  .logo-text {
+    font-family: 'Cinzel', serif;
+    font-size: 20px; font-weight: 900;
+    color: var(--mist);
+    letter-spacing: 2px;
+  }
+  .logo-text span { color: var(--flame); }
+  .nav-links {
+    display: flex; gap: 36px;
+    list-style: none;
+  }
+  .nav-links a {
+    color: var(--text-sub);
+    text-decoration: none;
+    font-size: 13px;
+    font-weight: 500;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    transition: color 0.3s;
+    position: relative;
+  }
+  .nav-links a::after {
+    content: '';
+    position: absolute; bottom: -4px; left: 0;
+    width: 0; height: 1px;
+    background: var(--flame);
+    transition: width 0.3s ease;
+  }
+  .nav-links a:hover { color: var(--mist); }
+  .nav-links a:hover::after { width: 100%; }
+  .nav-cta {
+    background: var(--crimson);
+    color: var(--mist) !important;
+    padding: 10px 22px;
+    border-radius: 2px;
+    font-weight: 600 !important;
+    transition: background 0.3s, transform 0.2s !important;
+  }
+  .nav-cta:hover { background: var(--flame) !important; transform: translateY(-1px); }
+  .nav-cta::after { display: none !important; }
+
+  /* HERO */
+  .hero {
+    position: relative;
+    height: 100vh; min-height: 700px;
+    display: flex; align-items: center; justify-content: center;
+    overflow: hidden;
+    text-align: center;
+  }
+  .hero-bg {
+    position: absolute; inset: 0;
+    background:
+      radial-gradient(ellipse 80% 60% at 50% 100%, rgba(193,18,31,0.35) 0%, transparent 70%),
+      radial-gradient(ellipse 60% 40% at 50% 80%, rgba(255,107,0,0.15) 0%, transparent 60%),
+      linear-gradient(180deg, #0D0D0D 0%, #110608 60%, #0D0D0D 100%);
+  }
+  /* Animated flame particles */
+  .flame-container {
+    position: absolute; inset: 0; pointer-events: none;
+  }
+  .flame-particle {
+    position: absolute; bottom: 0;
+    width: 3px;
+    border-radius: 50% 50% 0 0;
+    animation: flameRise linear infinite;
+    opacity: 0;
+  }
+  @keyframes flameRise {
+    0%   { transform: translateY(0) scaleX(1); opacity: 0; }
+    10%  { opacity: 1; }
+    50%  { transform: translateY(-45vh) scaleX(0.7) rotate(2deg); opacity: 0.6; }
+    100% { transform: translateY(-90vh) scaleX(0.3) rotate(-3deg); opacity: 0; }
+  }
+  /* Mist / cloud layer */
+  .mist-layer {
+    position: absolute; bottom: 0; left: 0; right: 0;
+    height: 260px;
+    background: linear-gradient(0deg, rgba(13,13,13,0.9) 0%, transparent 100%);
+    z-index: 2;
+  }
+  /* Geometric lines - Demon Slayer breathing form style */
+  .breathing-lines {
+    position: absolute; inset: 0; pointer-events: none;
+    overflow: hidden;
+  }
+  .bline {
+    position: absolute;
+    background: linear-gradient(90deg, transparent, rgba(193,18,31,0.25), transparent);
+    height: 1px;
+    width: 200%;
+    animation: breatheSlide 4s ease-in-out infinite;
+    transform-origin: left center;
+  }
+  @keyframes breatheSlide {
+    0%, 100% { transform: translateX(-30%) rotate(-8deg) scaleX(0.8); opacity: 0; }
+    50% { transform: translateX(0%) rotate(-8deg) scaleX(1); opacity: 1; }
+  }
+
+  .hero-content {
+    position: relative; z-index: 5;
+    max-width: 860px; padding: 0 24px;
+  }
+  .hero-eyebrow {
+    font-family: 'Noto Serif JP', serif;
+    font-size: 13px; letter-spacing: 6px;
+    color: var(--crimson);
+    text-transform: uppercase;
+    margin-bottom: 20px;
+    opacity: 0;
+    animation: fadeUp 0.8s ease forwards 0.3s;
+  }
+  .hero-title {
+    font-family: 'Cinzel', serif;
+    font-size: clamp(44px, 8vw, 96px);
+    font-weight: 900;
+    line-height: 1.0;
+    letter-spacing: -1px;
+    margin-bottom: 28px;
+    opacity: 0;
+    animation: fadeUp 0.9s ease forwards 0.5s;
+  }
+  .hero-title .line-1 { color: var(--mist); display: block; }
+  .hero-title .line-2 {
+    display: block;
+    background: linear-gradient(135deg, var(--crimson), var(--flame), var(--gold));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+  .hero-quote {
+    font-style: italic;
+    font-size: 15px;
+    color: var(--text-sub);
+    line-height: 1.8;
+    max-width: 540px; margin: 0 auto 36px;
+    padding: 18px 24px;
+    border-left: 2px solid var(--crimson);
+    text-align: left;
+    opacity: 0;
+    animation: fadeUp 0.9s ease forwards 0.7s;
+  }
+  .hero-quote cite {
+    display: block; margin-top: 10px;
+    font-size: 12px; letter-spacing: 2px;
+    color: var(--flame); font-style: normal;
+    text-transform: uppercase;
+  }
+  .hero-btns {
+    display: flex; gap: 16px; justify-content: center; flex-wrap: wrap;
+    opacity: 0;
+    animation: fadeUp 0.9s ease forwards 0.9s;
+  }
+  .btn-primary {
+    background: linear-gradient(135deg, var(--crimson), var(--flame));
+    color: #fff;
+    padding: 16px 36px;
+    font-size: 13px; font-weight: 600;
+    letter-spacing: 2px; text-transform: uppercase;
+    text-decoration: none;
+    border: none; cursor: pointer;
+    clip-path: polygon(8px 0%, 100% 0%, calc(100% - 8px) 100%, 0% 100%);
+    transition: filter 0.3s, transform 0.2s;
+    display: inline-block;
+  }
+  .btn-primary:hover { filter: brightness(1.2); transform: translateY(-2px); }
+  .btn-outline {
+    background: transparent;
+    color: var(--mist);
+    padding: 14px 34px;
+    font-size: 13px; font-weight: 500;
+    letter-spacing: 2px; text-transform: uppercase;
+    text-decoration: none;
+    border: 1px solid rgba(232,224,213,0.25);
+    clip-path: polygon(8px 0%, 100% 0%, calc(100% - 8px) 100%, 0% 100%);
+    transition: border-color 0.3s, color 0.3s, transform 0.2s;
+    display: inline-block;
+  }
+  .btn-outline:hover { border-color: var(--teal); color: var(--teal); transform: translateY(-2px); }
+  .scroll-indicator {
+    position: absolute; bottom: 36px; left: 50%;
+    transform: translateX(-50%);
+    z-index: 5;
+    display: flex; flex-direction: column; align-items: center; gap: 8px;
+    opacity: 0.5;
+    animation: pulse 2s ease-in-out infinite;
+  }
+  .scroll-indicator span { font-size: 10px; letter-spacing: 3px; color: var(--text-sub); text-transform: uppercase; }
+  .scroll-line {
+    width: 1px; height: 52px;
+    background: linear-gradient(180deg, var(--crimson), transparent);
+    animation: scrollDrop 2s ease-in-out infinite;
+  }
+  @keyframes scrollDrop {
+    0%, 100% { transform: scaleY(0); transform-origin: top; }
+    50% { transform: scaleY(1); transform-origin: top; }
+  }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(30px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes pulse {
+    0%, 100% { opacity: 0.4; } 50% { opacity: 0.8; }
+  }
+
+  /* STATS STRIP */
+  .stats-strip {
+    background: var(--dark-3);
+    border-top: 1px solid rgba(193,18,31,0.2);
+    border-bottom: 1px solid rgba(193,18,31,0.2);
+    padding: 36px 60px;
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 0;
+  }
+  .stat-item {
+    text-align: center;
+    padding: 0 20px;
+    border-right: 1px solid rgba(255,255,255,0.06);
+  }
+  .stat-item:last-child { border-right: none; }
+  .stat-number {
+    font-family: 'Cinzel', serif;
+    font-size: 40px; font-weight: 900;
+    background: linear-gradient(135deg, var(--flame), var(--gold));
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    background-clip: text;
+    line-height: 1;
+  }
+  .stat-label {
+    font-size: 11px; letter-spacing: 2px;
+    color: var(--text-sub); text-transform: uppercase;
+    margin-top: 6px;
+  }
+
+  /* SECTION SHARED */
+  section { padding: 100px 60px; }
+  .section-eyebrow {
+    font-size: 11px; letter-spacing: 4px;
+    color: var(--crimson); text-transform: uppercase;
+    margin-bottom: 14px;
+    font-weight: 600;
+  }
+  .section-title {
+    font-family: 'Cinzel', serif;
+    font-size: clamp(28px, 4vw, 52px);
+    font-weight: 900; line-height: 1.1;
+    margin-bottom: 18px;
+  }
+  .section-sub {
+    font-size: 16px; color: var(--text-sub);
+    line-height: 1.8; max-width: 560px;
+  }
+
+  /* FEATURES */
+  .features { background: var(--dark-2); }
+  .features-header { text-align: center; margin-bottom: 72px; }
+  .features-header .section-sub { margin: 0 auto; }
+  .features-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 24px;
+    max-width: 1100px; margin: 0 auto;
+  }
+  .feature-card {
+    background: var(--dark-3);
+    border: 1px solid rgba(255,255,255,0.05);
+    padding: 40px 32px;
+    position: relative;
+    overflow: hidden;
+    transition: transform 0.3s, border-color 0.3s;
+    clip-path: polygon(0 0, calc(100% - 16px) 0, 100% 16px, 100% 100%, 16px 100%, 0 calc(100% - 16px));
+  }
+  .feature-card::before {
+    content: '';
+    position: absolute; top: 0; left: 0; right: 0;
+    height: 2px;
+    background: linear-gradient(90deg, transparent, var(--crimson), transparent);
+    opacity: 0;
+    transition: opacity 0.3s;
+  }
+  .feature-card:hover { transform: translateY(-6px); border-color: rgba(193,18,31,0.3); }
+  .feature-card:hover::before { opacity: 1; }
+  .feature-icon {
+    font-size: 32px; margin-bottom: 20px;
+    display: block;
+  }
+  .feature-card h3 {
+    font-family: 'Cinzel', serif;
+    font-size: 18px; font-weight: 700;
+    margin-bottom: 12px; color: var(--mist);
+    letter-spacing: 0.5px;
+  }
+  .feature-card p { font-size: 14px; color: var(--text-sub); line-height: 1.8; }
+  .feature-number {
+    position: absolute; top: 20px; right: 24px;
+    font-family: 'Cinzel', serif;
+    font-size: 48px; font-weight: 900;
+    color: rgba(193,18,31,0.08);
+    line-height: 1;
+  }
+
+  /* CATALOGUE */
+  .catalogue { background: var(--dark); }
+  .catalogue-header {
+    display: flex; align-items: flex-end; justify-content: space-between;
+    margin-bottom: 56px; flex-wrap: wrap; gap: 20px;
+  }
+  .manga-grid {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 20px;
+  }
+  .manga-card {
+    position: relative; overflow: hidden;
+    cursor: pointer;
+    transition: transform 0.3s;
+    border-radius: 1px;
+  }
+  .manga-card:hover { transform: translateY(-8px); }
+  .manga-cover {
+    width: 100%; aspect-ratio: 2/3;
+    object-fit: cover;
+    display: block;
+    transition: transform 0.4s;
+  }
+  .manga-card:hover .manga-cover { transform: scale(1.06); }
+  .manga-overlay {
+    position: absolute; inset: 0;
+    background: linear-gradient(180deg, transparent 40%, rgba(13,13,13,0.97) 100%);
+    display: flex; flex-direction: column; justify-content: flex-end;
+    padding: 16px;
+    opacity: 0;
+    transition: opacity 0.3s;
+  }
+  .manga-card:hover .manga-overlay { opacity: 1; }
+  .manga-title { font-family: 'Cinzel', serif; font-size: 14px; font-weight: 700; margin-bottom: 6px; }
+  .manga-genre { font-size: 11px; letter-spacing: 1.5px; color: var(--flame); text-transform: uppercase; }
+  .manga-tag {
+    position: absolute; top: 12px; left: 12px;
+    background: var(--crimson);
+    font-size: 10px; font-weight: 700;
+    letter-spacing: 1px; text-transform: uppercase;
+    padding: 4px 10px;
+    color: #fff;
+    clip-path: polygon(0 0, 100% 0, calc(100% - 6px) 100%, 0 100%);
+  }
+  .manga-tag.free { background: var(--teal); color: var(--dark); }
+  /* Manga card gradient covers (since no real images) */
+  .manga-dummy {
+    width: 100%; aspect-ratio: 2/3;
+    display: flex; align-items: center; justify-content: center;
+    font-family: 'Noto Serif JP', serif;
+    font-size: 28px;
+    position: relative;
+    overflow: hidden;
+  }
+  .mc-1 { background: linear-gradient(160deg, #1a0a0a, #3d0000, #6b0000); }
+  .mc-2 { background: linear-gradient(160deg, #0a1020, #0d2044, #1a3366); }
+  .mc-3 { background: linear-gradient(160deg, #0d1a10, #163320, #1f4d2d); }
+  .mc-4 { background: linear-gradient(160deg, #1a1000, #3d2800, #5c3d00); }
+  .mc-5 { background: linear-gradient(160deg, #1a0a1a, #3d0044, #6b0066); }
+  .manga-dummy-text {
+    font-size: 42px; opacity: 0.5; z-index: 1;
+    text-shadow: 0 0 30px currentColor;
+  }
+  .manga-dummy::after {
+    content: '';
+    position: absolute; inset: 0;
+    background: repeating-linear-gradient(
+      45deg, transparent, transparent 20px,
+      rgba(255,255,255,0.015) 20px, rgba(255,255,255,0.015) 40px
+    );
+  }
+
+  /* PRICING */
+  .pricing { background: var(--dark-2); }
+  .pricing-header { text-align: center; margin-bottom: 64px; }
+  .pricing-header .section-sub { margin: 0 auto; }
+  .pricing-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 24px;
+    max-width: 900px; margin: 0 auto;
+  }
+  .pricing-card {
+    background: var(--dark-3);
+    border: 1px solid rgba(255,255,255,0.06);
+    padding: 44px 36px;
+    text-align: center;
+    position: relative;
+    transition: transform 0.3s, border-color 0.3s;
+    clip-path: polygon(0 0, calc(100% - 20px) 0, 100% 20px, 100% 100%, 20px 100%, 0 calc(100% - 20px));
+  }
+  .pricing-card.featured {
+    border-color: var(--crimson);
+    background: linear-gradient(180deg, rgba(193,18,31,0.1) 0%, var(--dark-3) 100%);
+    transform: scale(1.04);
+  }
+  .pricing-card:hover { transform: translateY(-6px); }
+  .pricing-card.featured:hover { transform: scale(1.04) translateY(-6px); }
+  .pricing-badge {
+    position: absolute; top: -12px; left: 50%; transform: translateX(-50%);
+    background: linear-gradient(90deg, var(--crimson), var(--flame));
+    font-size: 10px; font-weight: 700; letter-spacing: 2px;
+    text-transform: uppercase; padding: 5px 18px;
+    color: #fff;
+    clip-path: polygon(6px 0, calc(100% - 6px) 0, 100% 100%, 0 100%);
+    white-space: nowrap;
+  }
+  .pricing-tier {
+    font-family: 'Cinzel', serif;
+    font-size: 13px; letter-spacing: 3px;
+    color: var(--text-sub); text-transform: uppercase;
+    margin-bottom: 20px;
+  }
+  .pricing-price {
+    font-family: 'Cinzel', serif;
+    font-size: 48px; font-weight: 900;
+    line-height: 1; margin-bottom: 6px;
+    background: linear-gradient(135deg, var(--mist), var(--gold));
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+  .pricing-price sup { font-size: 22px; vertical-align: super; }
+  .pricing-period { font-size: 12px; color: var(--text-sub); margin-bottom: 32px; }
+  .pricing-features { list-style: none; margin-bottom: 36px; }
+  .pricing-features li {
+    font-size: 14px; color: var(--text-sub);
+    padding: 9px 0;
+    border-bottom: 1px solid rgba(255,255,255,0.04);
+    display: flex; align-items: center; gap: 10px;
+    text-align: left;
+  }
+  .pricing-features li::before {
+    content: '⟶';
+    color: var(--flame); font-size: 12px; flex-shrink: 0;
+  }
+  .pricing-features li.check::before { content: '✦'; color: var(--gold); }
+
+  /* HOW IT WORKS */
+  .how { background: var(--dark); position: relative; overflow: hidden; }
+  .how::before {
+    content: '鬼滅';
+    position: absolute; right: -40px; top: 50%;
+    transform: translateY(-50%) rotate(-90deg);
+    font-family: 'Noto Serif JP', serif;
+    font-size: 200px; font-weight: 700;
+    color: rgba(193,18,31,0.04);
+    pointer-events: none;
+    white-space: nowrap;
+  }
+  .how-inner {
+    display: grid; grid-template-columns: 1fr 1fr;
+    gap: 80px; align-items: center;
+    max-width: 1100px; margin: 0 auto;
+  }
+  .how-steps { display: flex; flex-direction: column; gap: 0; }
+  .how-step {
+    display: flex; gap: 24px;
+    padding: 28px 0;
+    border-bottom: 1px solid rgba(255,255,255,0.05);
+    position: relative;
+    transition: padding-left 0.3s;
+    cursor: default;
+  }
+  .how-step:hover { padding-left: 10px; }
+  .how-step:hover .step-num { color: var(--flame); }
+  .step-num {
+    font-family: 'Cinzel', serif;
+    font-size: 32px; font-weight: 900;
+    color: rgba(193,18,31,0.3);
+    transition: color 0.3s;
+    line-height: 1; min-width: 44px;
+    padding-top: 4px;
+  }
+  .step-content h3 {
+    font-family: 'Cinzel', serif;
+    font-size: 17px; font-weight: 700;
+    margin-bottom: 8px; color: var(--mist);
+  }
+  .step-content p { font-size: 14px; color: var(--text-sub); line-height: 1.7; }
+
+  .how-visual {
+    position: relative; display: flex;
+    align-items: center; justify-content: center;
+  }
+  .phone-mockup {
+    width: 240px; height: 480px;
+    background: var(--dark-3);
+    border: 1px solid rgba(255,255,255,0.1);
+    border-radius: 32px;
+    display: flex; flex-direction: column;
+    overflow: hidden;
+    position: relative;
+    box-shadow: 0 40px 80px rgba(0,0,0,0.6), 0 0 60px rgba(193,18,31,0.15);
+  }
+  .phone-notch {
+    width: 80px; height: 24px;
+    background: var(--dark);
+    border-radius: 0 0 14px 14px;
+    margin: 0 auto 12px;
+  }
+  .phone-screen-content {
+    flex: 1; padding: 10px 16px;
+    display: flex; flex-direction: column; gap: 10px;
+  }
+  .phone-banner {
+    width: 100%; height: 110px;
+    background: linear-gradient(135deg, #3d0000, #6b0000);
+    border-radius: 8px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 30px;
+  }
+  .phone-row {
+    display: flex; gap: 8px;
+  }
+  .phone-thumb {
+    flex: 1; height: 70px;
+    border-radius: 6px;
+  }
+  .pt-1 { background: linear-gradient(135deg, #0d2044, #1a3366); display:flex;align-items:center;justify-content:center;font-size:18px; }
+  .pt-2 { background: linear-gradient(135deg, #163320, #1f4d2d); display:flex;align-items:center;justify-content:center;font-size:18px; }
+  .pt-3 { background: linear-gradient(135deg, #3d2800, #5c3d00); display:flex;align-items:center;justify-content:center;font-size:18px; }
+  .phone-text-row { display:flex; gap: 6px; align-items: center; }
+  .phone-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--flame); }
+  .phone-line { height: 8px; border-radius: 4px; background: rgba(255,255,255,0.07); flex: 1; }
+  .phone-glow {
+    position: absolute; top: 50%; left: 50%;
+    transform: translate(-50%, -50%);
+    width: 320px; height: 320px;
+    background: radial-gradient(circle, rgba(193,18,31,0.2), transparent 70%);
+    pointer-events: none;
+    animation: glowPulse 3s ease-in-out infinite;
+  }
+  @keyframes glowPulse {
+    0%, 100% { opacity: 0.6; transform: translate(-50%,-50%) scale(1); }
+    50% { opacity: 1; transform: translate(-50%,-50%) scale(1.1); }
+  }
+
+  /* TESTIMONIALS */
+  .testimonials { background: var(--dark-2); }
+  .testimonials-header { text-align: center; margin-bottom: 60px; }
+  .testimonials-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 24px;
+    max-width: 1000px; margin: 0 auto;
+  }
+  .testi-card {
+    background: var(--dark-3);
+    border: 1px solid rgba(255,255,255,0.05);
+    padding: 32px 28px;
+    position: relative;
+    clip-path: polygon(0 0, calc(100% - 12px) 0, 100% 12px, 100% 100%, 12px 100%, 0 calc(100% - 12px));
+    transition: transform 0.3s;
+  }
+  .testi-card:hover { transform: translateY(-4px); }
+  .testi-quote-mark {
+    font-family: 'Cinzel', serif;
+    font-size: 64px; line-height: 0.8;
+    color: rgba(193,18,31,0.2);
+    margin-bottom: 16px; display: block;
+  }
+  .testi-text { font-size: 14px; color: var(--text-sub); line-height: 1.8; margin-bottom: 24px; }
+  .testi-user { display: flex; align-items: center; gap: 12px; }
+  .testi-avatar {
+    width: 40px; height: 40px; border-radius: 50%;
+    background: linear-gradient(135deg, var(--crimson-deep), var(--flame));
+    display: flex; align-items: center; justify-content: center;
+    font-size: 16px; font-weight: 700;
+    color: #fff; font-family: 'Cinzel', serif;
+    flex-shrink: 0;
+  }
+  .testi-name { font-size: 13px; font-weight: 600; margin-bottom: 2px; }
+  .testi-meta { font-size: 11px; color: var(--text-sub); letter-spacing: 1px; }
+  .testi-stars { color: var(--gold); font-size: 12px; letter-spacing: 2px; }
+
+  /* CTA BAND */
+  .cta-band {
+    padding: 100px 60px;
+    text-align: center;
+    background: linear-gradient(135deg, #0d0d0d 0%, #1a0505 50%, #0d0d0d 100%);
+    position: relative; overflow: hidden;
+  }
+  .cta-band::before {
+    content: '';
+    position: absolute; inset: 0;
+    background:
+      radial-gradient(ellipse 70% 80% at 50% 50%, rgba(193,18,31,0.2), transparent 70%);
+  }
+  .cta-band-content { position: relative; z-index: 2; max-width: 640px; margin: 0 auto; }
+  .cta-band h2 {
+    font-family: 'Cinzel', serif;
+    font-size: clamp(28px, 4vw, 52px);
+    font-weight: 900; margin-bottom: 18px; line-height: 1.1;
+  }
+  .cta-band p { color: var(--text-sub); font-size: 16px; line-height: 1.8; margin-bottom: 40px; }
+  .email-form {
+    display: flex; gap: 0; max-width: 440px; margin: 0 auto;
+  }
+  .email-form input {
+    flex: 1;
+    background: rgba(255,255,255,0.05);
+    border: 1px solid rgba(255,255,255,0.12);
+    border-right: none;
+    color: var(--mist);
+    padding: 14px 20px;
+    font-size: 14px;
+    outline: none;
+    transition: border-color 0.3s;
+  }
+  .email-form input::placeholder { color: var(--text-sub); }
+  .email-form input:focus { border-color: var(--crimson); }
+  .email-form button {
+    background: linear-gradient(135deg, var(--crimson), var(--flame));
+    color: #fff;
+    border: none; cursor: pointer;
+    padding: 14px 26px;
+    font-size: 12px; font-weight: 700;
+    letter-spacing: 2px; text-transform: uppercase;
+    transition: filter 0.3s;
+    white-space: nowrap;
+  }
+  .email-form button:hover { filter: brightness(1.2); }
+
+  /* FOOTER */
+  footer {
+    background: var(--dark-3);
+    border-top: 1px solid rgba(193,18,31,0.15);
+    padding: 60px 60px 36px;
+  }
+  .footer-top {
+    display: grid; grid-template-columns: 2fr 1fr 1fr 1fr;
+    gap: 48px; margin-bottom: 48px;
+  }
+  .footer-brand p {
+    font-size: 14px; color: var(--text-sub);
+    line-height: 1.8; margin-top: 14px; max-width: 260px;
+  }
+  .footer-col h4 {
+    font-family: 'Cinzel', serif;
+    font-size: 12px; font-weight: 700;
+    letter-spacing: 2px; text-transform: uppercase;
+    color: var(--mist); margin-bottom: 18px;
+  }
+  .footer-col ul { list-style: none; display: flex; flex-direction: column; gap: 10px; }
+  .footer-col a {
+    font-size: 13px; color: var(--text-sub);
+    text-decoration: none;
+    transition: color 0.3s;
+  }
+  .footer-col a:hover { color: var(--flame); }
+  .footer-bottom {
+    border-top: 1px solid rgba(255,255,255,0.05);
+    padding-top: 28px;
+    display: flex; align-items: center; justify-content: space-between;
+    flex-wrap: wrap; gap: 12px;
+  }
+  .footer-bottom p { font-size: 12px; color: var(--text-sub); }
+  .footer-bottom a { color: var(--crimson); text-decoration: none; }
+  .social-links { display: flex; gap: 16px; }
+  .social-link {
+    width: 36px; height: 36px;
+    border: 1px solid rgba(255,255,255,0.1);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 14px;
+    text-decoration: none;
+    transition: border-color 0.3s, background 0.3s, transform 0.2s;
+    clip-path: polygon(4px 0, 100% 0, calc(100% - 4px) 100%, 0 100%);
+    color: var(--text-sub);
+  }
+  .social-link:hover {
+    border-color: var(--crimson);
+    background: rgba(193,18,31,0.1);
+    transform: translateY(-2px);
+    color: var(--mist);
+  }
+
+  /* REVEAL ANIMATION */
+  .reveal {
+    opacity: 0; transform: translateY(40px);
+    transition: opacity 0.7s ease, transform 0.7s ease;
+  }
+  .reveal.visible { opacity: 1; transform: translateY(0); }
+
+  /* MOBILE NAV TOGGLE */
+  .nav-toggle { display: none; background: none; border: none; cursor: none; color: var(--mist); font-size: 22px; }
+
+  /* RESPONSIVE */
+  @media (max-width: 1024px) {
+    .manga-grid { grid-template-columns: repeat(4, 1fr); }
+    .footer-top { grid-template-columns: 1fr 1fr; }
+  }
+  @media (max-width: 768px) {
+    nav { padding: 16px 24px; }
+    nav.scrolled { padding: 12px 24px; }
+    .nav-links { display: none; }
+    .nav-links.open {
+      display: flex; flex-direction: column;
+      position: fixed; inset: 0; top: 64px;
+      background: rgba(13,13,13,0.97);
+      align-items: center; justify-content: center;
+      gap: 28px; z-index: 99;
+    }
+    .nav-toggle { display: block; }
+    section { padding: 60px 24px; }
+    .stats-strip { grid-template-columns: repeat(2, 1fr); padding: 36px 24px; gap: 24px; }
+    .stat-item { border-right: none; border-bottom: 1px solid rgba(255,255,255,0.06); padding: 0 0 24px 0; }
+    .stat-item:nth-child(even) { border-right: none; }
+    .features-grid { grid-template-columns: 1fr; }
+    .manga-grid { grid-template-columns: repeat(2, 1fr); }
+    .pricing-grid { grid-template-columns: 1fr; }
+    .pricing-card.featured { transform: scale(1); }
+    .how-inner { grid-template-columns: 1fr; gap: 48px; }
+    .how-visual { display: none; }
+    .testimonials-grid { grid-template-columns: 1fr; }
+    .cta-band { padding: 60px 24px; }
+    .email-form { flex-direction: column; }
+    .email-form input { border-right: 1px solid rgba(255,255,255,0.12); }
+    footer { padding: 48px 24px 28px; }
+    .footer-top { grid-template-columns: 1fr; gap: 32px; }
+    .catalogue-header { flex-direction: column; align-items: flex-start; }
+    body { cursor: auto; }
+    .cursor, .cursor-ring { display: none; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+  }
+</style>
+</head>
+<body>
+
+<div class="cursor" id="cursor"></div>
+<div class="cursor-ring" id="cursorRing"></div>
+
+<!-- NAV -->
+<nav id="navbar">
+  <a href="#" class="nav-logo">
+    <span class="logo-kanji">漫</span>
+    <span class="logo-text">Manga<span>Yatra</span></span>
+  </a>
+  <ul class="nav-links" id="navLinks">
+    <li><a href="#features">Why Us</a></li>
+    <li><a href="#catalogue">Catalogue</a></li>
+    <li><a href="#pricing">Pricing</a></li>
+    <li><a href="#how">How It Works</a></li>
+    <li><a href="#join" class="nav-cta">Start Reading</a></li>
+  </ul>
+  <button class="nav-toggle" id="navToggle" aria-label="Menu">☰</button>
+</nav>
+
+<!-- HERO -->
+<section class="hero" id="home">
+  <div class="hero-bg"></div>
+  <div class="flame-container" id="flameContainer"></div>
+  <div class="breathing-lines">
+    <div class="bline" style="top:25%; animation-delay:0s;"></div>
+    <div class="bline" style="top:45%; animation-delay:1.4s; opacity: 0.5;"></div>
+    <div class="bline" style="top:70%; animation-delay:0.7s;"></div>
+  </div>
+  <div class="mist-layer"></div>
+  <div class="hero-content">
+    <p class="hero-eyebrow">漫画を読む — Read Manga. Live the Story.</p>
+    <h1 class="hero-title">
+      <span class="line-1">India's Anime</span>
+      <span class="line-2">Manga Universe</span>
+    </h1>
+    <blockquote class="hero-quote">
+      "No matter how many people you may lose, you have no choice but to go on living — no matter how devastating the blows may be."
+      <cite>— Tanjiro Kamado · Demon Slayer</cite>
+    </blockquote>
+    <div class="hero-btns">
+      <a href="#catalogue" class="btn-primary">Explore Manga</a>
+      <a href="#pricing" class="btn-outline">View Plans — from ₹0</a>
+    </div>
+  </div>
+  <div class="scroll-indicator">
+    <span>Scroll</span>
+    <div class="scroll-line"></div>
+  </div>
+</section>
+
+<!-- STATS -->
+<div class="stats-strip">
+  <div class="stat-item">
+    <div class="stat-number" data-target="10000">0</div>
+    <div class="stat-label">Manga Chapters</div>
+  </div>
+  <div class="stat-item">
+    <div class="stat-number" data-target="500">0</div>
+    <div class="stat-label">Series Available</div>
+  </div>
+  <div class="stat-item">
+    <div class="stat-number" data-target="50000">0</div>
+    <div class="stat-label">Active Readers</div>
+  </div>
+  <div class="stat-item">
+    <div class="stat-number" data-suffix="₹" data-target="0">FREE</div>
+    <div class="stat-label">To Start Reading</div>
+  </div>
+</div>
+
+<!-- FEATURES -->
+<section class="features" id="features">
+  <div class="features-header reveal">
+    <p class="section-eyebrow">Why MangaYatra</p>
+    <h2 class="section-title">Built for Every Anime Fan in India</h2>
+    <p class="section-sub">We believe great stories shouldn't cost a fortune. MangaYatra brings the world's best manga to your fingertips — in any language, on any device.</p>
+  </div>
+  <div class="features-grid">
+    <div class="feature-card reveal">
+      <span class="feature-number">01</span>
+      <span class="feature-icon">⚔️</span>
+      <h3>Massive Library</h3>
+      <p>10,000+ chapters across 500+ series — from legendary classics like Naruto and One Piece to hidden gems you've never heard of. Updated weekly with the latest chapters.</p>
+    </div>
+    <div class="feature-card reveal">
+      <span class="feature-number">02</span>
+      <span class="feature-icon">🔥</span>
+      <h3>Truly Affordable</h3>
+      <p>Start for free — always. Our community plan gives you access to a rotating library of titles at ₹0. For the otaku who lives the story, Premium starts at just ₹49/month.</p>
+    </div>
+    <div class="feature-card reveal">
+      <span class="feature-number">03</span>
+      <span class="feature-icon">🌊</span>
+      <h3>Read in Hindi & English</h3>
+      <p>India's first platform offering fan-translated manga in Hindi. Live the story in your language — feel every emotion exactly as the author intended.</p>
+    </div>
+    <div class="feature-card reveal">
+      <span class="feature-number">04</span>
+      <span class="feature-icon">🌙</span>
+      <h3>Offline Mode</h3>
+      <p>Download your favourite chapters and read anywhere, anytime — without burning your data. Night mode is built in, so your 3 AM reading sessions go easy on the eyes.</p>
+    </div>
+    <div class="feature-card reveal">
+      <span class="feature-number">05</span>
+      <span class="feature-icon">⚡</span>
+      <h3>Simulcast Chapters</h3>
+      <p>Get the latest Jujutsu Kaisen, Chainsaw Man, and more chapters within hours of Japan release. No spoilers from Twitter before you've read it — we promise.</p>
+    </div>
+    <div class="feature-card reveal">
+      <span class="feature-number">06</span>
+      <span class="feature-icon">🏯</span>
+      <h3>Community & Polls</h3>
+      <p>Vote for the next series to be added, discuss theories, and connect with 50,000+ Indian otaku who share your obsession. This is your tribe.</p>
+    </div>
+  </div>
+</section>
+
+<!-- CATALOGUE -->
+<section class="catalogue" id="catalogue">
+  <div class="catalogue-header reveal">
+    <div>
+      <p class="section-eyebrow">The Collection</p>
+      <h2 class="section-title">What's Waiting for You</h2>
+    </div>
+    <a href="#join" class="btn-outline">View All 500+ Series →</a>
+  </div>
+  <div class="manga-grid">
+    <div class="manga-card reveal">
+      <div class="manga-dummy mc-1"><span class="manga-dummy-text">鬼</span></div>
+      <span class="manga-tag">Popular</span>
+      <div class="manga-overlay">
+        <div class="manga-title">Demon Slayer</div>
+        <div class="manga-genre">Action · Supernatural</div>
+      </div>
+    </div>
+    <div class="manga-card reveal">
+      <div class="manga-dummy mc-2"><span class="manga-dummy-text">呪</span></div>
+      <span class="manga-tag free">Free</span>
+      <div class="manga-overlay">
+        <div class="manga-title">Jujutsu Kaisen</div>
+        <div class="manga-genre">Dark Fantasy · Action</div>
+      </div>
+    </div>
+    <div class="manga-card reveal">
+      <div class="manga-dummy mc-3"><span class="manga-dummy-text">巨</span></div>
+      <span class="manga-tag free">Free</span>
+      <div class="manga-overlay">
+        <div class="manga-title">Attack on Titan</div>
+        <div class="manga-genre">Post-Apocalyptic · Drama</div>
+      </div>
+    </div>
+    <div class="manga-card reveal">
+      <div class="manga-dummy mc-4"><span class="manga-dummy-text">忍</span></div>
+      <span class="manga-tag">Popular</span>
+      <div class="manga-overlay">
+        <div class="manga-title">Naruto</div>
+        <div class="manga-genre">Adventure · Ninja</div>
+      </div>
+    </div>
+    <div class="manga-card reveal">
+      <div class="manga-dummy mc-5"><span class="manga-dummy-text">海</span></div>
+      <span class="manga-tag">Classic</span>
+      <div class="manga-overlay">
+        <div class="manga-title">One Piece</div>
+        <div class="manga-genre">Adventure · Fantasy</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- PRICING -->
+<section class="pricing" id="pricing">
+  <div class="pricing-header reveal">
+    <p class="section-eyebrow">Pricing</p>
+    <h2 class="section-title">Choose Your Path</h2>
+    <p class="section-sub">Every great shinobi starts somewhere. Begin free — upgrade when you're ready to go beyond your limits.</p>
+  </div>
+  <div class="pricing-grid">
+    <div class="pricing-card reveal">
+      <div class="pricing-tier">Genin</div>
+      <div class="pricing-price">₹<span>0</span></div>
+      <div class="pricing-period">Forever Free</div>
+      <ul class="pricing-features">
+        <li>200+ free manga chapters</li>
+        <li>1 new chapter/day</li>
+        <li>Hindi + English access</li>
+        <li>Community forums</li>
+        <li style="opacity:0.3;">Offline reading</li>
+        <li style="opacity:0.3;">Simulcast chapters</li>
+      </ul>
+      <a href="#join" class="btn-outline" style="display:block;text-align:center;">Start Free</a>
+    </div>
+    <div class="pricing-card featured reveal">
+      <div class="pricing-badge">Most Popular</div>
+      <div class="pricing-tier">Hashira</div>
+      <div class="pricing-price">₹<span>49</span></div>
+      <div class="pricing-period">per month · billed monthly</div>
+      <ul class="pricing-features">
+        <li class="check">Full library — 10,000+ chapters</li>
+        <li class="check">Simulcast — latest within hours</li>
+        <li class="check">Offline mode — unlimited downloads</li>
+        <li class="check">Hindi + English + more</li>
+        <li class="check">Ad-free reading experience</li>
+        <li class="check">Early access to new series</li>
+      </ul>
+      <a href="#join" class="btn-primary" style="display:block;text-align:center;">Become Hashira</a>
+    </div>
+    <div class="pricing-card reveal">
+      <div class="pricing-tier">Pillars Guild</div>
+      <div class="pricing-price">₹<span>199</span></div>
+      <div class="pricing-period">per year · save 66%</div>
+      <ul class="pricing-features">
+        <li class="check">Everything in Hashira</li>
+        <li class="check">5 family member accounts</li>
+        <li class="check">Vote on new series additions</li>
+        <li class="check">Exclusive Discord access</li>
+        <li class="check">Merchandise discounts</li>
+        <li class="check">Collector's badge on profile</li>
+      </ul>
+      <a href="#join" class="btn-outline" style="display:block;text-align:center;">Join the Guild</a>
+    </div>
+  </div>
+</section>
+
+<!-- HOW IT WORKS -->
+<section class="how" id="how">
+  <div class="how-inner">
+    <div>
+      <p class="section-eyebrow reveal">The Path</p>
+      <h2 class="section-title reveal">Start Reading in Under 60 Seconds</h2>
+      <div class="how-steps">
+        <div class="how-step reveal">
+          <div class="step-num">01</div>
+          <div class="step-content">
+            <h3>Create Your Account</h3>
+            <p>Sign up free with your email or Google — no credit card required, no catch. Your otaku journey begins immediately.</p>
+          </div>
+        </div>
+        <div class="how-step reveal">
+          <div class="step-num">02</div>
+          <div class="step-content">
+            <h3>Pick Your Genres</h3>
+            <p>Tell us what you love — shonen, seinen, isekai, romance — and we build a personalised shelf just for you.</p>
+          </div>
+        </div>
+        <div class="how-step reveal">
+          <div class="step-num">03</div>
+          <div class="step-content">
+            <h3>Start Reading Instantly</h3>
+            <p>No waiting. No downloads required. Open your browser or our app and dive straight into the story.</p>
+          </div>
+        </div>
+        <div class="how-step reveal">
+          <div class="step-num">04</div>
+          <div class="step-content">
+            <h3>Level Up Anytime</h3>
+            <p>When you're ready for the full library, upgrade to Hashira — cancel anytime, no questions asked.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="how-visual">
+      <div class="phone-glow"></div>
+      <div class="phone-mockup">
+        <div class="phone-notch"></div>
+        <div class="phone-screen-content">
+          <div class="phone-banner">⚔️</div>
+          <div class="phone-row">
+            <div class="phone-thumb pt-1">呪</div>
+            <div class="phone-thumb pt-2">巨</div>
+            <div class="phone-thumb pt-3">忍</div>
+          </div>
+          <div class="phone-text-row">
+            <div class="phone-dot"></div>
+            <div class="phone-line"></div>
+          </div>
+          <div class="phone-text-row">
+            <div class="phone-dot" style="background: var(--teal)"></div>
+            <div class="phone-line" style="flex: 0.7"></div>
+          </div>
+          <div class="phone-text-row">
+            <div class="phone-dot" style="background: var(--gold)"></div>
+            <div class="phone-line" style="flex: 0.85"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- TESTIMONIALS -->
+<section class="testimonials" id="community">
+  <div class="testimonials-header reveal">
+    <p class="section-eyebrow">Community</p>
+    <h2 class="section-title">What Indian Otaku Say</h2>
+  </div>
+  <div class="testimonials-grid">
+    <div class="testi-card reveal">
+      <span class="testi-quote-mark">"</span>
+      <p class="testi-text">Bhai, I used to spend ₹800 on imported manga volumes. Now I get the entire series for ₹49. MangaYatra is literally saving my pocket money.</p>
+      <div class="testi-user">
+        <div class="testi-avatar">A</div>
+        <div>
+          <div class="testi-name">Arjun Sharma</div>
+          <div class="testi-meta">Delhi · Demon Slayer Fan</div>
+          <div class="testi-stars">★★★★★</div>
+        </div>
+      </div>
+    </div>
+    <div class="testi-card reveal">
+      <span class="testi-quote-mark">"</span>
+      <p class="testi-text">Hindi translations are honestly incredible. Reading Jujutsu Kaisen in Hindi hit differently — I felt every emotion so much more deeply. Jai Yuta Okkotsu!</p>
+      <div class="testi-user">
+        <div class="testi-avatar">P</div>
+        <div>
+          <div class="testi-name">Priya Nair</div>
+          <div class="testi-meta">Kochi · JJK Obsessed</div>
+          <div class="testi-stars">★★★★★</div>
+        </div>
+      </div>
+    </div>
+    <div class="testi-card reveal">
+      <span class="testi-quote-mark">"</span>
+      <p class="testi-text">The simulcast feature is unreal. Latest chapters within hours of Japan drop — I finally stopped getting spoiled on Instagram. 10/10 no cap.</p>
+      <div class="testi-user">
+        <div class="testi-avatar">R</div>
+        <div>
+          <div class="testi-name">Rahul Desai</div>
+          <div class="testi-meta">Mumbai · One Piece stan</div>
+          <div class="testi-stars">★★★★★</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CTA -->
+<section class="cta-band" id="join">
+  <div class="cta-band-content">
+    <p class="section-eyebrow" style="text-align:center;">Join the Corps</p>
+    <h2>Your Story Begins Now — For Free</h2>
+    <p>50,000+ Indian manga readers can't be wrong. Enter your email and we'll send you your free access link instantly.</p>
+    <div class="email-form">
+      <input type="email" placeholder="your@email.com" id="emailInput">
+      <button onclick="handleSignup()">Join Free →</button>
+    </div>
+    <p style="font-size:12px; color: var(--text-sub); margin-top: 14px;">No spam. No credit card. Cancel anytime. We respect the code of the Hashira.</p>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-top">
+    <div class="footer-brand">
+      <a href="#" class="nav-logo">
+        <span class="logo-kanji">漫</span>
+        <span class="logo-text">Manga<span>Yatra</span></span>
+      </a>
+      <p>India's home for anime manga. We believe every great story deserves a reader — regardless of budget. Made with ❤️ in Bharat.</p>
+    </div>
+    <div class="footer-col">
+      <h4>Explore</h4>
+      <ul>
+        <li><a href="#catalogue">Manga Library</a></li>
+        <li><a href="#catalogue">New Releases</a></li>
+        <li><a href="#catalogue">Trending Series</a></li>
+        <li><a href="#catalogue">Hindi Translations</a></li>
+        <li><a href="#catalogue">Free Manga</a></li>
+      </ul>
+    </div>
+    <div class="footer-col">
+      <h4>Company</h4>
+      <ul>
+        <li><a href="#">About Us</a></li>
+        <li><a href="#">Careers</a></li>
+        <li><a href="#">Creator Program</a></li>
+        <li><a href="#">Blog</a></li>
+        <li><a href="#">Press Kit</a></li>
+      </ul>
+    </div>
+    <div class="footer-col">
+      <h4>Support</h4>
+      <ul>
+        <li><a href="#">Help Center</a></li>
+        <li><a href="#">Privacy Policy</a></li>
+        <li><a href="#">Terms of Service</a></li>
+        <li><a href="#">DMCA</a></li>
+        <li><a href="#">Contact Us</a></li>
+      </ul>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <p>© 2025 MangaYatra Pvt. Ltd. · Made in India 🇮🇳 · <a href="#">Privacy</a> · <a href="#">Terms</a></p>
+    <div class="social-links">
+      <a href="#" class="social-link" aria-label="Discord">⚡</a>
+      <a href="#" class="social-link" aria-label="Instagram">📸</a>
+      <a href="#" class="social-link" aria-label="Twitter">🐦</a>
+      <a href="#" class="social-link" aria-label="YouTube">▶</a>
+    </div>
+  </div>
+</footer>
+
+<script>
+  // CURSOR
+  const cursor = document.getElementById('cursor');
+  const ring = document.getElementById('cursorRing');
+  document.addEventListener('mousemove', e => {
+    cursor.style.left = e.clientX + 'px';
+    cursor.style.top  = e.clientY + 'px';
+    setTimeout(() => {
+      ring.style.left = e.clientX + 'px';
+      ring.style.top  = e.clientY + 'px';
+    }, 80);
+  });
+  document.querySelectorAll('a, button, .manga-card, .feature-card, .pricing-card, .testi-card').forEach(el => {
+    el.addEventListener('mouseenter', () => ring.classList.add('hovered'));
+    el.addEventListener('mouseleave', () => ring.classList.remove('hovered'));
+  });
+
+  // NAV SCROLL
+  const navbar = document.getElementById('navbar');
+  window.addEventListener('scroll', () => {
+    navbar.classList.toggle('scrolled', window.scrollY > 60);
+  });
+
+  // NAV MOBILE TOGGLE
+  const toggle = document.getElementById('navToggle');
+  const navLinks = document.getElementById('navLinks');
+  toggle.addEventListener('click', () => {
+    navLinks.classList.toggle('open');
+    toggle.textContent = navLinks.classList.contains('open') ? '✕' : '☰';
+  });
+  navLinks.querySelectorAll('a').forEach(a => {
+    a.addEventListener('click', () => {
+      navLinks.classList.remove('open');
+      toggle.textContent = '☰';
+    });
+  });
+
+  // FLAME PARTICLES
+  const fc = document.getElementById('flameContainer');
+  const FLAME_COLORS = ['#FF6B00','#C1121F','#FF9A3C','#E8B84B','#FF4500'];
+  function spawnFlame() {
+    const p = document.createElement('div');
+    p.className = 'flame-particle';
+    const x = 20 + Math.random() * 60;
+    const size = 2 + Math.random() * 5;
+    const dur  = 3.5 + Math.random() * 4;
+    const delay = Math.random() * 2;
+    const color = FLAME_COLORS[Math.floor(Math.random() * FLAME_COLORS.length)];
+    p.style.cssText = `left:${x}%;width:${size}px;height:${size * 6}px;background:${color};animation-duration:${dur}s;animation-delay:${delay}s;`;
+    fc.appendChild(p);
+    setTimeout(() => p.remove(), (dur + delay) * 1000);
+  }
+  setInterval(spawnFlame, 140);
+  for(let i = 0; i < 20; i++) spawnFlame();
+
+  // COUNTER ANIMATION
+  function animateCounter(el) {
+    const target = parseInt(el.dataset.target);
+    if (isNaN(target)) return;
+    const suffix = el.dataset.suffix || '';
+    const duration = 1800;
+    const start = performance.now();
+    function update(now) {
+      const progress = Math.min((now - start) / duration, 1);
+      const eased = 1 - Math.pow(1 - progress, 3);
+      const value = Math.floor(eased * target);
+      el.textContent = suffix + value.toLocaleString('en-IN') + (progress < 1 ? '' : (target >= 500 ? '+' : ''));
+      if (progress < 1) requestAnimationFrame(update);
+    }
+    requestAnimationFrame(update);
+  }
+  const counters = document.querySelectorAll('.stat-number[data-target]');
+  let countersStarted = false;
+  const statsObs = new IntersectionObserver(entries => {
+    if (entries[0].isIntersecting && !countersStarted) {
+      countersStarted = true;
+      counters.forEach(animateCounter);
+    }
+  }, { threshold: 0.5 });
+  document.querySelector('.stats-strip') && statsObs.observe(document.querySelector('.stats-strip'));
+
+  // REVEAL ON SCROLL
+  const revealObs = new IntersectionObserver((entries) => {
+    entries.forEach(e => {
+      if (e.isIntersecting) {
+        e.target.classList.add('visible');
+        revealObs.unobserve(e.target);
+      }
+    });
+  }, { threshold: 0.1, rootMargin: '0px 0px -60px 0px' });
+  document.querySelectorAll('.reveal').forEach((el, i) => {
+    el.style.transitionDelay = (i % 3) * 0.08 + 's';
+    revealObs.observe(el);
+  });
+
+  // SIGNUP
+  function handleSignup() {
+    const email = document.getElementById('emailInput').value;
+    if (!email || !email.includes('@')) {
+      document.getElementById('emailInput').style.borderColor = 'var(--crimson)';
+      return;
+    }
+    const btn = document.querySelector('.email-form button');
+    btn.textContent = 'Welcome, Otaku! 🔥';
+    btn.style.background = 'linear-gradient(135deg, #00D4D8, #00a0a3)';
+    document.getElementById('emailInput').value = '';
+    document.getElementById('emailInput').style.borderColor = '';
+    setTimeout(() => {
+      btn.textContent = 'Join Free →';
+      btn.style.background = '';
+    }, 3000);
+  }
+  document.getElementById('emailInput')?.addEventListener('keydown', e => {
+    if (e.key === 'Enter') handleSignup();
+  });
+</script>
+</body>
+</html>
